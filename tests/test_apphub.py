@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CatalogTests(unittest.TestCase):
     def test_version_is_current_minor_release(self):
-        self.assertEqual(APP_VERSION, "1.4.2")
+        self.assertEqual(APP_VERSION, "1.5.0")
 
-    def test_catalog_ids_are_unique(self):
+    def test_legacy_hardware_profile_is_enabled(self):\n        main_source = (ROOT / "main.py").read_text(encoding="utf-8")\n        css_source = (ROOT / "web" / "styles.css").read_text(encoding="utf-8")\n        self.assertIn("disable-gpu-compositing", main_source)\n        self.assertIn("AA_UseSoftwareOpenGL", main_source)\n        self.assertIn(".performance-mode", css_source)\n\n    def test_catalog_ids_are_unique(self):
         ids = [item["id"] for item in CATALOG]
         self.assertEqual(len(ids), len(set(ids)))
 
