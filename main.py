@@ -281,6 +281,11 @@ class SettingsDialog(QDialog):
     def on_update_error(self, message):
         self.status.setText(message)
 
+    def closeEvent(self, event):
+        if self.checker and self.checker.isRunning():
+            self.checker.wait(13000)
+        event.accept()
+
 
 class DetailsDialog(QDialog):
     def __init__(self, app_data, parent=None):
@@ -643,8 +648,6 @@ class AppHub(QMainWindow):
             self.refresh_cards()
 
     def closeEvent(self, event):
-        if self.checker and self.checker.isRunning():
-            self.checker.wait(13000)
         self.database.close()
         event.accept()
 
