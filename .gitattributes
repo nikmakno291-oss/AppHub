@@ -1,7 +1,7 @@
-# Count the real AppHub source files in GitHub language statistics.
-web/index.html linguist-language=HTML linguist-vendored=false linguist-generated=false
-web/styles.css linguist-language=CSS linguist-vendored=false linguist-generated=false
-web/app.js linguist-language=JavaScript linguist-vendored=false linguist-generated=false
+# Count real, actively used AppHub frontend source files in GitHub language statistics.
+web/index.html linguist-language=HTML linguist-detectable=true linguist-vendored=false linguist-generated=false
+web/styles.css linguist-language=CSS linguist-detectable=true linguist-vendored=false linguist-generated=false
+web/app.js linguist-language=JavaScript linguist-detectable=true linguist-vendored=false linguist-generated=false
 
 # Legacy QML source retained for reference; it is not the active application UI.
-qml/Main.qml linguist-language=QML linguist-vendored=false linguist-generated=false
+qml/Main.qml linguist-language=QML linguist-detectable=true linguist-vendored=false linguist-generated=false
