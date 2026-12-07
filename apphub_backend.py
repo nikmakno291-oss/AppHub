@@ -3,13 +3,14 @@ import sys
 import json
 import ctypes
 import subprocess
+import shutil
 import urllib.request
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QAbstractListModel, QModelIndex, Qt, Signal, Slot, QThread
 from PySide6.QtWidgets import QMessageBox
 
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.6.0"
 ROOT = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local"))) / "AppHub"
 DOWNLOADS = ROOT / "Downloads"
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -368,6 +369,51 @@ class AppHubBackend(QObject):
                   "git":["git"],"7zip":["7-zip","7zip"],"sharex":["sharex"],"telegram":["telegram desktop"],
                   "libreoffice":["libreoffice"],"malwarebytes":["malwarebytes"],"visualstudio":["visual studio"],"docker":["docker desktop"],"nodejs":["node.js"],"openjdk":["eclipse temurin","jdk"],"intellij":["intellij idea"],"pycharm":["pycharm"],"androidstudio":["android studio"],"postgresql":["postgresql"],"dbeaver":["dbeaver"],"postman":["postman"],"githubdesktop":["github desktop"],"terminal":["windows terminal"],"powershell":["powershell 7"],"cmake":["cmake"],"golang":["go programming language"],"rust":["rustup"],"dotnet":[".net sdk","microsoft .net"],"sqlitebrowser":["db browser for sqlite","sqlitebrowser"],"php":["php"],"ruby":["ruby"]}
         return [x for x in self.installed if any(t in x["name"].casefold() for t in tokens.get(app_id, []))]
+
+
+    @Slot(str)
+    def installVsCodeExtension(self, extension_id):
+        allowed = {
+            "ms-python.python", "ms-python.vscode-pylance", "ms-python.debugpy",
+            "charliermarsh.ruff", "ms-python.black-formatter",
+            "dbaeumer.vscode-eslint", "esbenp.prettier-vscode",
+            "ms-vscode.cpptools", "ms-vscode.cmake-tools",
+            "redhat.java", "vscjava.vscode-java-pack",
+            "ms-dotnettools.csharp", "golang.go", "rust-lang.rust-analyzer",
+            "bmewburn.vscode-intelephense-client", "xdebug.php-debug",
+            "bradlc.vscode-tailwindcss", "ms-vscode.powershell",
+            "mtxr.sqltools", "eamodio.gitlens", "github.vscode-pull-request-github",
+            "ms-vscode-remote.remote-containers"
+        }
+        extension_id = str(extension_id).strip().lower()
+        if extension_id not in allowed:
+            self.message.emit("Это расширение отсутствует в проверенном каталоге AppHub.")
+            return
+        if sys.platform != "win32":
+            self.message.emit("Установка расширений через AppHub сейчас поддерживается в Windows.")
+            return
+        candidates = [
+            shutil.which("code"),
+            str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Microsoft VS Code/bin/code.cmd"),
+            str(Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Microsoft VS Code/bin/code.cmd"),
+            str(Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Microsoft VS Code/bin/code.cmd"),
+            str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Microsoft VS Code Insiders/bin/code-insiders.cmd")
+        ]
+        cli = next((p for p in candidates if p and (Path(p).is_file() or shutil.which(p))), None)
+        if not cli:
+            self.message.emit("Не найден VS Code. Сначала установи Visual Studio Code из раздела «Программирование».")
+            return
+        try:
+            if cli.lower().endswith((".cmd", ".bat")):
+                command = f'"{cli}" --install-extension "{extension_id}"'
+                subprocess.Popen(["cmd.exe", "/d", "/s", "/c", command],
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            else:
+                subprocess.Popen([cli, "--install-extension", extension_id],
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            self.message.emit("Запущена установка расширения " + extension_id + ". VS Code может открыть окно установки.")
+        except Exception as exc:
+            self.message.emit("Не удалось запустить установку расширения: " + str(exc))
 
     @Slot(str)
     def updateApp(self, app_id):
