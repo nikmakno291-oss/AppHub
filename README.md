@@ -74,9 +74,17 @@ GitHub Languages должен определять языки по настоя�
 
 Тесты проверяют каталог, HTTPS-ссылки, наличие HTML/CSS/JavaScript и настройки GitHub Linguist.
 
+## Скачать AppHub для Windows
+
+**[Скачать последнюю версию AppHub (Windows)](https://github.com/nikmakno291-oss/AppHub/releases/latest)**
+
+На странице релиза скачай архив `AppHub-Windows.zip`, распакуй его и запусти `AppHub.exe` из папки `AppHub`. Не переноси EXE отдельно от остальных файлов.
+
+Если опубликованного релиза ещё нет, можно получить текущую сборку из [последнего успешного запуска GitHub Actions](https://github.com/nikmakno291-oss/AppHub/actions/workflows/windows-build.yml): открой запуск `Windows build`, прокрути до `Artifacts` и скачай `AppHub-Windows`.
+
 ## Сборка Windows
 
-GitHub Actions проверяет синтаксис Python, запускает тесты и собирает приложение через PyInstaller. Открой вкладку Actions, выбери последний успешный запуск Windows build и скачай артефакт AppHub-Windows.
+GitHub Actions проверяет синтаксис Python, запускает тесты и собирает приложение через PyInstaller. При создании тега версии в формате `v*` workflow автоматически формирует `AppHub-Windows.zip` и прикрепляет его к GitHub Release.
 
 В ZIP находится папка приложения со всеми необходимыми файлами. Не переноси EXE отдельно от остальных файлов.
 
