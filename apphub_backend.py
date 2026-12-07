@@ -223,6 +223,29 @@ class AppHubBackend(QObject):
         self.appsModel.replace(self._match_catalog(self.installed))
         self.changed.emit()
 
+    @Slot(result=str)
+    def getCatalogJson(self):
+        return json.dumps(self._match_catalog(self.installed), ensure_ascii=False)
+
+    @Slot(result=str)
+    def getInstalledJson(self):
+        return json.dumps([
+            {"id":x["registryKey"],"name":x["name"],"version":x["version"],
+             "publisher":x["publisher"],"description":x.get("location") or "Расположение не указано",
+             "category":"Установлено","installed":True,"status":"Установлено"}
+            for x in self.installed
+        ], ensure_ascii=False)
+
+    @Slot(result=str)
+    def getSystemInfoJson(self):
+        return json.dumps({
+            "version": APP_VERSION,
+            "platform": sys.platform,
+            "installedCount": len(self.installed),
+            "catalogCount": len(self.catalog),
+            "downloadFolder": str(DOWNLOADS)
+        }, ensure_ascii=False)
+
     @Slot(str)
     def showPage(self, page):
         self.message.emit(page)
