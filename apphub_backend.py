@@ -48,6 +48,7 @@ class ListModel(QAbstractListModel):
     InstalledRole = Qt.UserRole + 8
     DownloadableRole = Qt.UserRole + 9
     StatusRole = Qt.UserRole + 10
+    DownloadedRole = Qt.UserRole + 11
 
     def __init__(self, rows=None):
         super().__init__()
@@ -58,7 +59,7 @@ class ListModel(QAbstractListModel):
                 self.DescriptionRole:b"description", self.IconRole:b"icon",
                 self.VersionRole:b"version", self.PublisherRole:b"publisher",
                 self.InstalledRole:b"installed", self.DownloadableRole:b"downloadable",
-                self.StatusRole:b"status"}
+                self.StatusRole:b"status", self.DownloadedRole:b"downloaded"}
 
     def rowCount(self, parent=QModelIndex()):
         return len(self.rows)
@@ -71,7 +72,7 @@ class ListModel(QAbstractListModel):
                    self.DescriptionRole:"description", self.IconRole:"icon",
                    self.VersionRole:"version", self.PublisherRole:"publisher",
                    self.InstalledRole:"installed", self.DownloadableRole:"downloadable",
-                   self.StatusRole:"status"}
+                   self.StatusRole:"status", self.DownloadedRole:"downloaded"}
         if role == Qt.DisplayRole:
             return row.get("name", "")
         key = mapping.get(role)
@@ -218,7 +219,7 @@ class AppHubBackend(QObject):
                                       "id":x["registryKey"],"category":"Установлено",
                                       "description":x.get("location") or "Расположение не указано",
                                       "icon":x.get("iconPath",""),"installed":True,"downloadable":False,
-                                      "status":"Установлено"} for x in self.installed])
+                                      "status":"Установлено","downloaded":False} for x in self.installed])
         self.appsModel.replace(self._match_catalog(self.installed))
         self.changed.emit()
 
