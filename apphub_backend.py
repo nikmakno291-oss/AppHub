@@ -9,7 +9,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QAbstractListModel, QModelIndex, Qt, Signal, Slot, QThread
 from PySide6.QtWidgets import QMessageBox
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 ROOT = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local"))) / "AppHub"
 DOWNLOADS = ROOT / "Downloads"
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -151,7 +151,6 @@ class AppHubBackend(QObject):
         self.workers = []
         self.appsModel = ListModel()
         self.installedModel = ListModel()
-        self.refreshInstalled()
 
     def _windows_registry_apps(self):
         if sys.platform != "win32":
