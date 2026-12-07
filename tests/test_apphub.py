@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CatalogTests(unittest.TestCase):
     def test_version_is_current_minor_release(self):
-        self.assertEqual(APP_VERSION, "1.2.1")
+        self.assertEqual(APP_VERSION, "1.4.0")
 
     def test_catalog_ids_are_unique(self):
         ids = [item["id"] for item in CATALOG]
@@ -21,6 +21,11 @@ class CatalogTests(unittest.TestCase):
                 self.assertTrue(item["category"])
                 self.assertTrue(item["description"])
                 self.assertTrue(item["icon"].startswith("https://"))
+
+    def test_programming_catalog_is_separate(self):
+        programming = [item for item in CATALOG if item["category"] == "Программирование"]
+        self.assertGreaterEqual(len(programming), 15)
+        self.assertTrue(any(item["id"] == "docker" for item in programming))
 
     def test_direct_download_urls_are_https(self):
         for item in CATALOG:
