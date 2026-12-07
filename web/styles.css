@@ -77,3 +77,53 @@
 @keyframes progressGlow{from{background-position:100% 0}to{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:560px){.game-filter-row{flex-wrap:wrap}.game-filter-row select{flex:1;min-width:130px}}
+
+/* AppHub 1.4.1 — cinematic motion and real application previews */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-soft:cubic-bezier(.22,.68,0,1)}
+.app-shell{overflow:hidden}
+.main-area{min-width:0;position:relative}
+.content{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.content.page-enter{animation:pageEnter .62s var(--ease-out) both}
+.page-enter .hero{animation:heroEnter .85s var(--ease-out) both}
+.page-enter .section-heading{animation:sectionEnter .5s .08s var(--ease-out) both}
+.page-enter .chip-row,.page-enter .game-filter-row{animation:sectionEnter .48s .13s var(--ease-out) both}
+.app-grid{perspective:1200px;transform-style:preserve-3d}
+.reveal-card{animation:cardReveal .62s var(--ease-out) both;animation-delay:calc(min(var(--card-index,0),10)*35ms)}
+.app-card{position:relative;overflow:hidden;transition:transform .42s var(--ease-out),border-color .35s,box-shadow .4s,background .35s}
+.app-card:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#ffffff0b 48%,transparent 68%);transform:translateX(-130%);transition:transform .8s var(--ease-soft)}
+.app-card:hover:after{transform:translateX(130%)}
+.app-card:hover{transform:translateY(-8px) rotateX(1deg);border-color:#83aaff70;box-shadow:0 20px 44px #02081780,0 0 0 1px #79a7ff12}
+.app-preview{height:142px;position:relative;margin:-1px -1px 14px;overflow:hidden;background:linear-gradient(135deg,#172943,#0c1424);border-radius:13px 13px 8px 8px}
+.app-preview:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 48%,#0b1220b8 100%);pointer-events:none}
+.app-preview img{width:100%;height:100%;display:block;object-fit:cover;object-position:top center;transition:transform .8s var(--ease-out),filter .6s}
+.app-card:hover .app-preview img{transform:scale(1.075);filter:saturate(1.12) contrast(1.04)}
+.app-card .card-top{position:relative}
+.app-icon{transition:transform .45s var(--ease-out),box-shadow .45s}
+.app-card:hover .app-icon{transform:translateY(-3px) scale(1.07);box-shadow:0 10px 26px #0006}
+.nav-item{transition:transform .3s var(--ease-out),background .3s,border-color .3s,color .3s}
+.nav-item.active{box-shadow:inset 3px 0 #83aaff,0 6px 18px #0002}
+.nav-item:active,.card-button:active,.primary-button:active{transform:scale(.97)}
+.topbar{transition:background .3s,box-shadow .3s}
+.topbar:focus-within{box-shadow:0 8px 28px #0002}
+.stat-card{position:relative;overflow:hidden}
+.stat-card:after{content:"";position:absolute;width:110px;height:110px;right:-38px;bottom:-58px;border-radius:50%;background:radial-gradient(circle,#78aaff20,transparent 70%);transition:transform .55s}
+.stat-card:hover:after{transform:scale(2.1)}
+.hero{overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto -10% -75% 15%;height:100%;border-radius:50%;background:radial-gradient(ellipse,#527ee51c,transparent 68%);pointer-events:none;animation:heroFloor 9s ease-in-out infinite alternate}
+.glass-card{transition:transform .6s var(--ease-out),box-shadow .6s}
+.hero-art:hover .card-front{transform:translate3d(-8px,-10px,0) rotate(-4deg)}
+.hero-art:hover .card-back{transform:translate3d(8px,8px,0) rotate(16deg)}
+.game-card .game-cover{transition:transform .8s var(--ease-out),filter .6s}
+.game-card:hover .game-cover{transform:scale(1.055);filter:saturate(1.2)}
+.game-dialog{transform-origin:center;transition:opacity .25s,transform .3s var(--ease-out)}
+.game-dialog[open]{animation:dialogPop .38s var(--ease-out) both}
+.confirm-dialog[open]{animation:dialogPop .32s var(--ease-out) both}
+.toast{backdrop-filter:blur(16px);box-shadow:0 14px 38px #0005}
+button,a,select{ -webkit-tap-highlight-color:transparent}
+@keyframes pageEnter{from{opacity:.35;filter:blur(3px);transform:translateY(9px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes heroEnter{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sectionEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardReveal{from{opacity:0;transform:translateY(18px) rotateX(4deg) scale(.975);filter:blur(2px)}to{opacity:1;transform:translateY(0) rotateX(0) scale(1);filter:blur(0)}}
+@keyframes heroFloor{from{transform:translateX(-4%) scale(.9);opacity:.45}to{transform:translateX(4%) scale(1.12);opacity:1}}
+@media(hover:none){.app-card:hover{transform:none;box-shadow:none}.app-card:hover:after{transform:translateX(-130%)}}
+@media(prefers-reduced-motion:reduce){.content.page-enter,.page-enter .hero,.page-enter .section-heading,.page-enter .chip-row,.page-enter .game-filter-row,.reveal-card{animation:none!important}.app-card,.app-preview img,.nav-item,.glass-card{transition:none!important}}
