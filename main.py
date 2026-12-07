@@ -221,7 +221,7 @@ class AppHub(QMainWindow):
             side.addWidget(button)
             self.nav_buttons[category] = button
         side.addStretch()
-        footer = QLabel("PREVIEW  •  VERSION 0.2.0")
+        footer = QLabel("PREVIEW  •  VERSION 0.3.0")
         footer.setObjectName("Muted")
         side.addWidget(footer)
         shell.addWidget(side)
