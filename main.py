@@ -224,7 +224,7 @@ class AppHub(QMainWindow):
         footer = QLabel("PREVIEW  •  VERSION 0.3.0")
         footer.setObjectName("Muted")
         side.addWidget(footer)
-        shell.addWidget(side)
+        shell.addWidget(sidebar)
 
         content = QWidget()
         main = QVBoxLayout(content)
