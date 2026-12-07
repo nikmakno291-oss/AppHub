@@ -1,5 +1,5 @@
-# Explicitly include all first-party frontend source files in GitHub language statistics.
-web/*.html linguist-language=HTML linguist-detectable=true linguist-vendored=false linguist-generated=false
-web/*.css linguist-language=CSS linguist-detectable=true linguist-vendored=false linguist-generated=false
-web/*.js linguist-language=JavaScript linguist-detectable=true linguist-vendored=false linguist-generated=false
-qml/*.qml linguist-language=QML linguist-detectable=true linguist-vendored=false linguist-generated=false
+# Force GitHub Linguist to count the actual AppHub frontend source files.
+/web/index.html linguist-language=HTML linguist-detectable=true linguist-vendored=false linguist-generated=false
+/web/styles.css linguist-language=CSS linguist-detectable=true linguist-vendored=false linguist-generated=false
+/web/app.js linguist-language=JavaScript linguist-detectable=true linguist-vendored=false linguist-generated=false
+/qml/Main.qml linguist-language=QML linguist-detectable=true linguist-vendored=false linguist-generated=false
