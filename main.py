@@ -643,6 +643,8 @@ class AppHub(QMainWindow):
             self.refresh_cards()
 
     def closeEvent(self, event):
+        if self.checker and self.checker.isRunning():
+            self.checker.wait(13000)
         self.database.close()
         event.accept()
 
