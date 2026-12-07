@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CatalogTests(unittest.TestCase):
     def test_version_is_current_minor_release(self):
-        self.assertEqual(APP_VERSION, "1.5.0")
+        self.assertEqual(APP_VERSION, "1.6.0")
 
     def test_legacy_hardware_profile_is_enabled(self):
         main_source = (ROOT / "main.py").read_text(encoding="utf-8")
@@ -16,6 +16,14 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("disable-gpu-compositing", main_source)
         self.assertIn("AA_UseSoftwareOpenGL", main_source)
         self.assertIn(".performance-mode", css_source)
+
+    def test_vscode_extension_installation_is_allowlisted(self):
+        backend_source = (ROOT / "apphub_backend.py").read_text(encoding="utf-8")
+        frontend_source = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("def installVsCodeExtension", backend_source)
+        self.assertIn("ms-python.python", backend_source)
+        self.assertIn("const EXTENSIONS", frontend_source)
+        self.assertIn("renderExtensions", frontend_source)
 
     def test_catalog_ids_are_unique(self):
         ids = [item["id"] for item in CATALOG]
