@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CatalogTests(unittest.TestCase):
     def test_version_is_current_minor_release(self):
-        self.assertEqual(APP_VERSION, "1.4.1")
+        self.assertEqual(APP_VERSION, "1.4.2")
 
     def test_catalog_ids_are_unique(self):
         ids = [item["id"] for item in CATALOG]
