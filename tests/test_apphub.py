@@ -46,6 +46,7 @@ class CatalogTests(unittest.TestCase):
             self.assertFalse(database.toggle_favorite("steam"))
             self.assertNotIn("steam", database.favorites())
 
+            self.assertFalse(database.legacy_install)
             database.set_meta("last_seen_version", "1.0.0")
             self.assertEqual(database.get_meta("last_seen_version"), "1.0.0")
 
@@ -69,6 +70,7 @@ class CatalogTests(unittest.TestCase):
             connection.close()
 
             database = Database(path)
+            self.assertTrue(database.legacy_install)
             database.add_history("obs")
             self.assertEqual(database.recent_history()[:2], ["obs", "steam"])
             database.close()
