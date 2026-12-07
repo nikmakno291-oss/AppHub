@@ -99,7 +99,7 @@ class Database:
 
     def recent_history(self, limit=100):
         return [row[0] for row in self.connection.execute(
-            "SELECT app_id FROM history ORDER BY id DESC LIMIT ?", (limit,)
+            "SELECT app_id FROM history ORDER BY opened_at DESC, rowid DESC LIMIT ?", (limit,)
         ) if row[0] in APP_BY_ID]
 
     def clear_history(self):
@@ -400,8 +400,8 @@ class AppHub(QMainWindow):
 
         favorites = self.database.favorites()
         if self.current == "Главная":
-            candidates = [a for a in APPS if a["id"] in {"steam", "epic", "obs", "blender", "chrome", "telegram"}]
-            self.section_title.setText("Рекомендуем")
+            candidates = APPS if self.query else [a for a in APPS if a["id"] in {"steam", "epic", "obs", "blender", "chrome", "telegram"}]
+            self.section_title.setText("Результаты поиска" if self.query else "Рекомендуем")
             self.hero.show()
         elif self.current == "Избранное":
             candidates = [a for a in APPS if a["id"] in favorites]
@@ -460,7 +460,7 @@ class AppHub(QMainWindow):
         super().resizeEvent(event)
         width = max(600, self.width() - 270)
         new_columns = max(1, min(4, width // 300))
-        if new_columns != self.columns:
+        if hasattr(self, "grid") and new_columns != self.columns:
             self.columns = new_columns
             self.refresh_cards()
 
