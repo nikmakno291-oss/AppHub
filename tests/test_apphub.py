@@ -1,11 +1,14 @@
 import unittest
+from pathlib import Path
 
 from apphub_backend import APP_VERSION, CATALOG
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class CatalogTests(unittest.TestCase):
     def test_version_is_current_minor_release(self):
-        self.assertEqual(APP_VERSION, "1.1.0")
+        self.assertEqual(APP_VERSION, "1.2.0")
 
     def test_catalog_ids_are_unique(self):
         ids = [item["id"] for item in CATALOG]
@@ -25,6 +28,31 @@ class CatalogTests(unittest.TestCase):
             if url:
                 with self.subTest(app=item["id"]):
                     self.assertTrue(url.startswith("https://"))
+
+    def test_frontend_source_files_exist_and_are_not_empty(self):
+        sources = {
+            "HTML": ROOT / "web" / "index.html",
+            "CSS": ROOT / "web" / "styles.css",
+            "JavaScript": ROOT / "web" / "app.js",
+        }
+        for language, path in sources.items():
+            with self.subTest(language=language):
+                self.assertTrue(path.is_file(), f"{language} source is missing")
+                self.assertGreater(path.stat().st_size, 0, f"{language} source is empty")
+
+    def test_linguist_config_includes_frontend_sources(self):
+        attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+        expected = {
+            "web/index.html": "HTML",
+            "web/styles.css": "CSS",
+            "web/app.js": "JavaScript",
+        }
+        for path, language in expected.items():
+            with self.subTest(path=path):
+                line = next((x for x in attributes.splitlines() if x.startswith(path + " ")), "")
+                self.assertIn(f"linguist-language={language}", line)
+                self.assertIn("linguist-vendored=false", line)
+                self.assertIn("linguist-generated=false", line)
 
 
 if __name__ == "__main__":
