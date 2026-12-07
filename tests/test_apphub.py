@@ -62,6 +62,7 @@ class CatalogTests(unittest.TestCase):
             path = Path(folder) / "legacy.db"
             import sqlite3
             connection = sqlite3.connect(path)
+            connection.execute("CREATE TABLE favorites (app_id TEXT PRIMARY KEY)")
             connection.execute(
                 "CREATE TABLE history (app_id TEXT, opened_at TEXT DEFAULT CURRENT_TIMESTAMP)"
             )
