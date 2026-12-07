@@ -1,3 +1,13 @@
+## [1.2.1] - 2026-12-07
+
+### Added
+- Branded startup screen with a progress indicator tied to bridge connection and installed-app scan completion.
+- Application cards use brand-logo images; emoji fallbacks were removed.
+
+### Improved
+- Deferred the initial Windows installed-app registry scan until the interface is ready, reducing startup blocking.
+- Lazy-loaded and asynchronously decoded application logo images.
+
 # AppHub — история изменений
 
 ## 1.2.0 — Language & Quality Update
