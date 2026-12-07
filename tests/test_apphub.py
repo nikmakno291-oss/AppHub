@@ -36,6 +36,23 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(database.recent_history(), [])
             database.close()
 
+    def test_existing_legacy_history_database_is_supported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "legacy.db"
+            import sqlite3
+            connection = sqlite3.connect(path)
+            connection.execute(
+                "CREATE TABLE history (app_id TEXT, opened_at TEXT DEFAULT CURRENT_TIMESTAMP)"
+            )
+            connection.execute("INSERT INTO history(app_id) VALUES ('steam')")
+            connection.commit()
+            connection.close()
+
+            database = Database(path)
+            database.add_history("obs")
+            self.assertEqual(database.recent_history()[:2], ["obs", "steam"])
+            database.close()
+
 
 if __name__ == "__main__":
     unittest.main()
