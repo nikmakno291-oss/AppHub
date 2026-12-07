@@ -189,7 +189,7 @@ class AppHub(QMainWindow):
         self.title.setText(category)
         for button in self.findChildren(QPushButton, "NavButton"):
             label = button.text().strip()
-            raw = label[2:] if label.startswith(("⌂", "☆")) else label.strip()
+            raw = label.replace("⌂", "").replace("☆", "").strip()
             button.setChecked(raw == category)
         self.refresh_cards()
 
