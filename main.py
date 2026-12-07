@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QFrame, QScrollArea, QGridLayout,
-    QMessageBox, QDialog, QSizePolicy
+    QDialog, QSizePolicy
 )
 
 APP_DIR = Path.home() / "AppData" / "Local" / "AppHub"
@@ -15,179 +15,170 @@ APP_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = APP_DIR / "apphub.db"
 
 APPS = [
-    {"id": "chrome", "name": "Google Chrome", "category": "Браузеры", "icon": "🌐", "version": "Актуальная", "description": "Быстрый браузер для работы, учёбы и повседневного использования.", "url": "https://www.google.com/chrome/", "tags": "браузер интернет"},
-    {"id": "firefox", "name": "Mozilla Firefox", "category": "Браузеры", "icon": "🦊", "version": "Актуальная", "description": "Браузер с открытым исходным кодом и гибкими настройками.", "url": "https://www.mozilla.org/firefox/", "tags": "браузер интернет"},
-    {"id": "brave", "name": "Brave", "category": "Браузеры", "icon": "🦁", "version": "Актуальная", "description": "Браузер с защитой от навязчивой рекламы и трекеров.", "url": "https://brave.com/download/", "tags": "браузер приватность"},
-    {"id": "vlc", "name": "VLC Media Player", "category": "Видео и музыка", "icon": "🎬", "version": "3.x", "description": "Медиаплеер для воспроизведения множества аудио- и видеоформатов.", "url": "https://www.videolan.org/vlc/", "tags": "видео музыка плеер"},
-    {"id": "obs", "name": "OBS Studio", "category": "Видео и музыка", "icon": "📹", "version": "Актуальная", "description": "Запись экрана, захват источников и создание трансляций.", "url": "https://obsproject.com/", "tags": "стрим запись видео"},
-    {"id": "audacity", "name": "Audacity", "category": "Видео и музыка", "icon": "🎧", "version": "Актуальная", "description": "Редактор и программа для записи звука.", "url": "https://www.audacityteam.org/download/", "tags": "звук аудио музыка"},
-    {"id": "7zip", "name": "7-Zip", "category": "Системные утилиты", "icon": "📦", "version": "Актуальная", "description": "Бесплатный архиватор с поддержкой 7z, ZIP и других форматов.", "url": "https://www.7-zip.org/", "tags": "архиватор zip файлы"},
-    {"id": "gimp", "name": "GIMP", "category": "Дизайн и графика", "icon": "🎨", "version": "Актуальная", "description": "Редактор изображений с открытым исходным кодом.", "url": "https://www.gimp.org/downloads/", "tags": "фото графика изображения"},
-    {"id": "blender", "name": "Blender", "category": "Дизайн и графика", "icon": "🧊", "version": "Актуальная", "description": "3D-моделирование, анимация и создание визуальных эффектов.", "url": "https://www.blender.org/download/", "tags": "3d моделирование анимация"},
-    {"id": "krita", "name": "Krita", "category": "Дизайн и графика", "icon": "🖌️", "version": "Актуальная", "description": "Программа для цифрового рисования и иллюстраций.", "url": "https://krita.org/en/download/", "tags": "рисование графика"},
-    {"id": "vscode", "name": "Visual Studio Code", "category": "Программирование", "icon": "💻", "version": "Актуальная", "description": "Редактор кода с расширениями и встроенными инструментами.", "url": "https://code.visualstudio.com/", "tags": "код разработка редактор"},
-    {"id": "python", "name": "Python", "category": "Программирование", "icon": "🐍", "version": "Актуальная", "description": "Язык программирования и среда для запуска Python-проектов.", "url": "https://www.python.org/downloads/", "tags": "код язык разработка"},
-    {"id": "git", "name": "Git", "category": "Программирование", "icon": "🔧", "version": "Актуальная", "description": "Система контроля версий для разработки программ.", "url": "https://git-scm.com/downloads", "tags": "код разработка версии"},
-    {"id": "libreoffice", "name": "LibreOffice", "category": "Офис", "icon": "📝", "version": "Актуальная", "description": "Офисный пакет для документов, таблиц и презентаций.", "url": "https://www.libreoffice.org/download/download-libreoffice/", "tags": "офис документы таблицы"},
-    {"id": "sharex", "name": "ShareX", "category": "Системные утилиты", "icon": "📸", "version": "Актуальная", "description": "Создание скриншотов и запись экрана.", "url": "https://getsharex.com/", "tags": "скриншот запись экран"},
-    {"id": "telegram", "name": "Telegram Desktop", "category": "Общение", "icon": "✈️", "version": "Актуальная", "description": "Приложение Telegram для компьютера.", "url": "https://desktop.telegram.org/", "tags": "чат общение мессенджер"},
-    {"id": "steam", "name": "Steam", "category": "Игры", "icon": "🎮", "version": "Актуальная", "description": "Платформа для покупки, загрузки и запуска компьютерных игр.", "url": "https://store.steampowered.com/about/", "tags": "игры игровой магазин"},
-    {"id": "epic", "name": "Epic Games Launcher", "category": "Игры", "icon": "🕹️", "version": "Актуальная", "description": "Игровой лаунчер и магазин Epic Games.", "url": "https://store.epicgames.com/download", "tags": "игры игровой магазин"},
-    {"id": "malwarebytes", "name": "Malwarebytes", "category": "Безопасность", "icon": "🛡️", "version": "Актуальная", "description": "Инструмент проверки компьютера на вредоносные программы.", "url": "https://www.malwarebytes.com/mwb-download", "tags": "защита безопасность антивирус"},
+    {"id": "steam", "name": "Steam", "category": "Игры", "icon": "🎮", "description": "Магазин и библиотека компьютерных игр.", "url": "https://store.steampowered.com/about/", "tags": "игры магазин лаунчер"},
+    {"id": "epic", "name": "Epic Games Launcher", "category": "Игры", "icon": "🕹️", "description": "Игровой магазин, библиотека и лаунчер Epic Games.", "url": "https://store.epicgames.com/download", "tags": "игры магазин лаунчер"},
+    {"id": "chrome", "name": "Google Chrome", "category": "Браузеры", "icon": "🌐", "description": "Популярный браузер для повседневной работы.", "url": "https://www.google.com/chrome/", "tags": "браузер интернет"},
+    {"id": "firefox", "name": "Mozilla Firefox", "category": "Браузеры", "icon": "🦊", "description": "Браузер с открытым исходным кодом.", "url": "https://www.mozilla.org/firefox/", "tags": "браузер интернет"},
+    {"id": "brave", "name": "Brave", "category": "Браузеры", "icon": "🦁", "description": "Браузер с акцентом на приватность.", "url": "https://brave.com/download/", "tags": "браузер приватность"},
+    {"id": "obs", "name": "OBS Studio", "category": "Видео и музыка", "icon": "📹", "description": "Запись экрана и создание трансляций.", "url": "https://obsproject.com/", "tags": "стрим запись видео"},
+    {"id": "vlc", "name": "VLC Media Player", "category": "Видео и музыка", "icon": "🎬", "description": "Универсальный аудио- и видеоплеер.", "url": "https://www.videolan.org/vlc/", "tags": "видео музыка плеер"},
+    {"id": "audacity", "name": "Audacity", "category": "Видео и музыка", "icon": "🎧", "description": "Запись и редактирование звука.", "url": "https://www.audacityteam.org/download/", "tags": "звук аудио"},
+    {"id": "blender", "name": "Blender", "category": "Графика", "icon": "🧊", "description": "3D-моделирование, анимация и визуальные эффекты.", "url": "https://www.blender.org/download/", "tags": "3d графика моделирование"},
+    {"id": "gimp", "name": "GIMP", "category": "Графика", "icon": "🎨", "description": "Редактор изображений с открытым исходным кодом.", "url": "https://www.gimp.org/downloads/", "tags": "фото графика"},
+    {"id": "krita", "name": "Krita", "category": "Графика", "icon": "🖌️", "description": "Программа для цифрового рисования.", "url": "https://krita.org/en/download/", "tags": "рисование графика"},
+    {"id": "vscode", "name": "Visual Studio Code", "category": "Разработка", "icon": "💻", "description": "Редактор кода с поддержкой расширений.", "url": "https://code.visualstudio.com/", "tags": "код разработка"},
+    {"id": "python", "name": "Python", "category": "Разработка", "icon": "🐍", "description": "Язык программирования и среда разработки.", "url": "https://www.python.org/downloads/", "tags": "код язык"},
+    {"id": "git", "name": "Git", "category": "Разработка", "icon": "🔧", "description": "Система контроля версий.", "url": "https://git-scm.com/downloads", "tags": "код разработка"},
+    {"id": "7zip", "name": "7-Zip", "category": "Утилиты", "icon": "📦", "description": "Бесплатный архиватор файлов.", "url": "https://www.7-zip.org/", "tags": "архиватор zip"},
+    {"id": "sharex", "name": "ShareX", "category": "Утилиты", "icon": "📸", "description": "Скриншоты и запись экрана.", "url": "https://getsharex.com/", "tags": "скриншот экран"},
+    {"id": "telegram", "name": "Telegram Desktop", "category": "Общение", "icon": "✈️", "description": "Приложение Telegram для Windows.", "url": "https://desktop.telegram.org/", "tags": "чат мессенджер"},
+    {"id": "libreoffice", "name": "LibreOffice", "category": "Офис", "icon": "📝", "description": "Офисный пакет для документов и таблиц.", "url": "https://www.libreoffice.org/download/download-libreoffice/", "tags": "офис документы"},
+    {"id": "malwarebytes", "name": "Malwarebytes", "category": "Безопасность", "icon": "🛡️", "description": "Инструмент проверки системы.", "url": "https://www.malwarebytes.com/mwb-download", "tags": "защита безопасность"},
 ]
 
-CATEGORIES = [
-    "Все приложения", "Игры", "Браузеры", "Дизайн и графика",
-    "Видео и музыка", "Программирование", "Системные утилиты",
-    "Безопасность", "Офис", "Общение", "Избранное"
-]
+CATEGORIES = ["Главная", "Все приложения", "Игры", "Браузеры", "Графика", "Видео и музыка", "Разработка", "Утилиты", "Общение", "Офис", "Безопасность", "Избранное"]
 
 STYLE = """
-QWidget { background: #0b1020; color: #e8edf8; font-family: Segoe UI; font-size: 10pt; }
-QFrame#Sidebar { background: #0e1629; border-right: 1px solid #202c43; }
-QLabel#Brand { font-size: 25pt; font-weight: 800; color: #f4f7ff; }
-QLabel#PageTitle { font-size: 22pt; font-weight: 700; }
-QLabel#Muted { color: #8998b3; }
-QLineEdit { background: #131e33; border: 1px solid #263653; border-radius: 10px; padding: 12px; color: #fff; }
-QLineEdit:focus { border: 1px solid #4388ff; }
-QPushButton { border: 0; border-radius: 9px; padding: 10px 13px; color: #c5d0e5; }
-QPushButton#NavButton { background: transparent; text-align: left; }
-QPushButton#NavButton:hover, QPushButton#NavButton:checked { background: #1a2b49; color: #fff; }
-QPushButton#Primary { background: #347cf6; color: white; font-weight: 600; }
-QPushButton#Primary:hover { background: #5592ff; }
-QPushButton#Secondary { background: #1a2b49; color: #dce8ff; }
-QFrame#AppCard { background: #111b2e; border: 1px solid #22314b; border-radius: 15px; }
-QFrame#AppCard:hover { border: 1px solid #4388ff; background: #14213a; }
-QLabel#AppIcon { background: #1b2a45; border-radius: 13px; font-size: 25pt; }
-QLabel#AppName { font-size: 12pt; font-weight: 700; }
-QScrollArea { border: none; }
+QWidget { background: #171a21; color: #dfe3e6; font-family: Segoe UI; font-size: 10pt; }
+QFrame#Sidebar { background: #11151c; border-right: 1px solid #292f3a; }
+QLabel#Logo { color: #66c0f4; font-size: 25pt; font-weight: 800; }
+QLabel#Muted { color: #8f98a0; }
+QLabel#PageTitle { color: #ffffff; font-size: 22pt; font-weight: 700; }
+QLineEdit { background: #252b35; border: 1px solid #353e4b; border-radius: 4px; padding: 11px 13px; color: white; }
+QLineEdit:focus { border: 1px solid #66c0f4; }
+QPushButton { border: 0; border-radius: 3px; padding: 9px 12px; color: #c7d5e0; }
+QPushButton#Nav { text-align: left; background: transparent; padding: 10px 12px; }
+QPushButton#Nav:hover, QPushButton#Nav:checked { background: #26394b; color: #ffffff; }
+QPushButton#Tab { background: transparent; color: #aebbc5; border-bottom: 2px solid transparent; border-radius: 0; padding: 12px 16px; }
+QPushButton#Tab:checked { color: #ffffff; border-bottom: 2px solid #66c0f4; }
+QPushButton#Blue { background: #2b83c6; color: white; font-weight: 600; }
+QPushButton#Blue:hover { background: #43a1e0; }
+QPushButton#Soft { background: #303b49; color: #dce7ef; }
+QFrame#Hero { background: #20364b; border: 1px solid #34536c; }
+QFrame#Card { background: #202630; border: 1px solid #2b3440; }
+QFrame#Card:hover { background: #293442; border: 1px solid #4c83a7; }
+QLabel#AppIcon { background: #303d4b; font-size: 25pt; }
+QLabel#AppName { color: #ffffff; font-size: 11pt; font-weight: 700; }
+QScrollArea { border: none; background: transparent; }
 """
 
 class Database:
     def __init__(self):
-        self.connection = sqlite3.connect(DB_PATH)
-        self.connection.execute("CREATE TABLE IF NOT EXISTS favorites (app_id TEXT PRIMARY KEY)")
-        self.connection.execute("CREATE TABLE IF NOT EXISTS download_history (app_id TEXT, opened_at TEXT DEFAULT CURRENT_TIMESTAMP)")
-        self.connection.commit()
+        self.db = sqlite3.connect(DB_PATH)
+        self.db.execute("CREATE TABLE IF NOT EXISTS favorites (app_id TEXT PRIMARY KEY)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS history (app_id TEXT, opened_at TEXT DEFAULT CURRENT_TIMESTAMP)")
+        self.db.commit()
 
     def favorites(self):
-        return {row[0] for row in self.connection.execute("SELECT app_id FROM favorites")}
+        return {row[0] for row in self.db.execute("SELECT app_id FROM favorites")}
 
     def toggle_favorite(self, app_id):
-        exists = self.connection.execute("SELECT 1 FROM favorites WHERE app_id=?", (app_id,)).fetchone()
-        if exists:
-            self.connection.execute("DELETE FROM favorites WHERE app_id=?", (app_id,))
+        if app_id in self.favorites():
+            self.db.execute("DELETE FROM favorites WHERE app_id=?", (app_id,))
+            result = False
         else:
-            self.connection.execute("INSERT OR IGNORE INTO favorites(app_id) VALUES (?)", (app_id,))
-        self.connection.commit()
-        return not bool(exists)
+            self.db.execute("INSERT OR IGNORE INTO favorites(app_id) VALUES (?)", (app_id,))
+            result = True
+        self.db.commit()
+        return result
 
     def add_history(self, app_id):
-        self.connection.execute("INSERT INTO download_history(app_id) VALUES (?)", (app_id,))
-        self.connection.commit()
+        self.db.execute("INSERT INTO history(app_id) VALUES (?)", (app_id,))
+        self.db.commit()
 
-    def history_count(self, app_id):
-        return self.connection.execute("SELECT COUNT(*) FROM download_history WHERE app_id=?", (app_id,)).fetchone()[0]
-
-
-class AppDetails(QDialog):
+class DetailsDialog(QDialog):
     def __init__(self, app_data, parent=None):
         super().__init__(parent)
         self.setWindowTitle(app_data["name"])
-        self.setMinimumWidth(420)
+        self.setMinimumWidth(430)
         layout = QVBoxLayout(self)
         icon = QLabel(app_data["icon"])
         icon.setAlignment(Qt.AlignCenter)
-        icon.setStyleSheet("font-size: 42pt;")
+        icon.setStyleSheet("font-size: 48pt; padding: 12px;")
         layout.addWidget(icon)
-        name = QLabel(app_data["name"])
-        name.setStyleSheet("font-size: 18pt; font-weight: 700;")
-        name.setAlignment(Qt.AlignCenter)
-        layout.addWidget(name)
-        meta = QLabel(f'{app_data["category"]}  •  {app_data["version"]}')
-        meta.setObjectName("Muted")
-        meta.setAlignment(Qt.AlignCenter)
-        layout.addWidget(meta)
+        title = QLabel(app_data["name"])
+        title.setAlignment(Qt.AlignCenter)
+        title.setStyleSheet("font-size: 19pt; font-weight: 700;")
+        layout.addWidget(title)
+        category = QLabel(app_data["category"])
+        category.setObjectName("Muted")
+        category.setAlignment(Qt.AlignCenter)
+        layout.addWidget(category)
         description = QLabel(app_data["description"])
         description.setWordWrap(True)
         description.setAlignment(Qt.AlignCenter)
+        description.setStyleSheet("padding: 14px;")
         layout.addWidget(description)
-        note = QLabel("Загрузка будет открыта на официальном сайте разработчика. AppHub пока не устанавливает программы автоматически.")
-        note.setObjectName("Muted")
-        note.setWordWrap(True)
-        layout.addWidget(note)
-        button = QPushButton("Перейти к загрузке ↗")
-        button.setObjectName("Primary")
+        info = QLabel("AppHub откроет официальный сайт разработчика. Автоматическая установка пока не включена.")
+        info.setObjectName("Muted")
+        info.setWordWrap(True)
+        layout.addWidget(info)
+        button = QPushButton("Открыть страницу загрузки")
+        button.setObjectName("Blue")
         button.clicked.connect(lambda: (webbrowser.open(app_data["url"]), self.accept()))
         layout.addWidget(button)
 
-
 class AppCard(QFrame):
-    def __init__(self, app_data, database, on_change, on_details):
+    def __init__(self, data, db, refresh, show_details):
         super().__init__()
-        self.app_data = app_data
-        self.database = database
-        self.on_change = on_change
-        self.on_details = on_details
-        self.setObjectName("AppCard")
-        self.setMinimumHeight(205)
+        self.data, self.db, self.refresh = data, db, refresh
+        self.setObjectName("Card")
+        self.setMinimumHeight(218)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(15, 14, 15, 14)
-        top = QHBoxLayout()
-        icon = QLabel(app_data["icon"])
+        layout.setContentsMargins(14, 13, 14, 13)
+        head = QHBoxLayout()
+        icon = QLabel(data["icon"])
         icon.setObjectName("AppIcon")
         icon.setAlignment(Qt.AlignCenter)
-        icon.setFixedSize(56, 56)
-        top.addWidget(icon)
-        top.addStretch()
-        self.star = QPushButton("★" if app_data["id"] in database.favorites() else "☆")
-        self.star.setFixedWidth(38)
-        self.star.clicked.connect(self.toggle_favorite)
-        top.addWidget(self.star)
-        layout.addLayout(top)
-        name = QLabel(app_data["name"])
+        icon.setFixedSize(58, 58)
+        head.addWidget(icon)
+        head.addStretch()
+        self.favorite = QPushButton("★" if data["id"] in db.favorites() else "☆")
+        self.favorite.setStyleSheet("font-size: 17pt; color: #8fcfff;")
+        self.favorite.clicked.connect(self.toggle_favorite)
+        head.addWidget(self.favorite)
+        layout.addLayout(head)
+        name = QLabel(data["name"])
         name.setObjectName("AppName")
         layout.addWidget(name)
-        category = QLabel(app_data["category"] + "  •  " + app_data["version"])
+        category = QLabel(data["category"])
         category.setObjectName("Muted")
         layout.addWidget(category)
-        description = QLabel(app_data["description"])
-        description.setObjectName("Muted")
-        description.setWordWrap(True)
-        description.setMinimumHeight(38)
-        layout.addWidget(description)
-        bottom = QHBoxLayout()
+        desc = QLabel(data["description"])
+        desc.setObjectName("Muted")
+        desc.setWordWrap(True)
+        desc.setMinimumHeight(38)
+        layout.addWidget(desc)
+        buttons = QHBoxLayout()
         details = QPushButton("Подробнее")
-        details.setObjectName("Secondary")
-        details.clicked.connect(lambda: self.on_details(app_data))
-        bottom.addWidget(details)
-        bottom.addStretch()
-        download = QPushButton("Скачать ↗")
-        download.setObjectName("Primary")
-        download.clicked.connect(self.open_download)
-        bottom.addWidget(download)
-        layout.addLayout(bottom)
+        details.setObjectName("Soft")
+        details.clicked.connect(lambda: show_details(data))
+        buttons.addWidget(details)
+        buttons.addStretch()
+        get = QPushButton("Открыть ↗")
+        get.setObjectName("Blue")
+        get.clicked.connect(self.open_page)
+        buttons.addWidget(get)
+        layout.addLayout(buttons)
 
     def toggle_favorite(self):
-        self.database.toggle_favorite(self.app_data["id"])
-        self.star.setText("★" if self.app_data["id"] in self.database.favorites() else "☆")
-        self.on_change()
+        self.db.toggle_favorite(self.data["id"])
+        self.refresh()
 
-    def open_download(self):
-        self.database.add_history(self.app_data["id"])
-        webbrowser.open(self.app_data["url"])
-
+    def open_page(self):
+        self.db.add_history(self.data["id"])
+        webbrowser.open(self.data["url"])
 
 class AppHub(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.database = Database()
-        self.active_category = "Все приложения"
+        self.db = Database()
+        self.current = "Главная"
         self.query = ""
         self.setWindowTitle("AppHub")
-        self.resize(1220, 800)
-        self.setMinimumSize(940, 620)
+        self.resize(1320, 850)
+        self.setMinimumSize(1000, 680)
 
         root = QWidget()
         self.setCentralWidget(root)
@@ -197,96 +188,128 @@ class AppHub(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(235)
+        sidebar.setFixedWidth(225)
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(18, 25, 18, 18)
-        brand = QLabel("AppHub")
-        brand.setObjectName("Brand")
-        side.addWidget(brand)
-        tagline = QLabel("ТВОЙ МАГАЗИН ПРИЛОЖЕНИЙ")
-        tagline.setObjectName("Muted")
-        tagline.setStyleSheet("font-size: 7pt; letter-spacing: 1px;")
-        side.addWidget(tagline)
-        side.addSpacing(28)
-        section = QLabel("КАТАЛОГ")
-        section.setObjectName("Muted")
-        side.addWidget(section)
-        self.nav_buttons = {}
-        for category in CATEGORIES:
-            button = QPushButton(("⌂  " if category == "Все приложения" else "☆  " if category == "Избранное" else "   ") + category)
-            button.setObjectName("NavButton")
+        side.setContentsMargins(15, 22, 15, 18)
+        logo = QLabel("AppHub")
+        logo.setObjectName("Logo")
+        side.addWidget(logo)
+        caption = QLabel("ИГРОВОЙ И ПРОГРАММНЫЙ ЦЕНТР")
+        caption.setObjectName("Muted")
+        caption.setStyleSheet("font-size: 7pt;")
+        side.addWidget(caption)
+        side.addSpacing(25)
+        label = QLabel("ОБЗОР")
+        label.setObjectName("Muted")
+        side.addWidget(label)
+        self.nav = {}
+        for name in CATEGORIES:
+            button = QPushButton(("⌂  " if name == "Главная" else "▦  ") + name)
+            button.setObjectName("Nav")
             button.setCheckable(True)
-            button.setChecked(category == self.active_category)
-            button.clicked.connect(lambda checked=False, value=category: self.select_category(value))
+            button.setChecked(name == self.current)
+            button.clicked.connect(lambda checked=False, value=name: self.select(value))
             side.addWidget(button)
-            self.nav_buttons[category] = button
+            self.nav[name] = button
         side.addStretch()
-        footer = QLabel("PREVIEW  •  VERSION 0.3.0")
+        footer = QLabel("APPHUB  •  PREVIEW 0.4.0")
         footer.setObjectName("Muted")
         side.addWidget(footer)
         shell.addWidget(sidebar)
 
         content = QWidget()
         main = QVBoxLayout(content)
-        main.setContentsMargins(30, 25, 30, 25)
-        main.setSpacing(18)
-        header = QHBoxLayout()
-        title_box = QVBoxLayout()
-        self.title = QLabel("Все приложения")
-        self.title.setObjectName("PageTitle")
-        self.subtitle = QLabel("Находи программы для работы, творчества и игр")
-        self.subtitle.setObjectName("Muted")
-        title_box.addWidget(self.title)
-        title_box.addWidget(self.subtitle)
-        header.addLayout(title_box)
-        header.addStretch()
+        main.setContentsMargins(28, 18, 28, 24)
+        main.setSpacing(14)
+
+        top = QHBoxLayout()
+        self.tabs = {}
+        for name in ("Магазин", "Библиотека"):
+            tab = QPushButton(name)
+            tab.setObjectName("Tab")
+            tab.setCheckable(True)
+            tab.setChecked(name == "Магазин")
+            tab.clicked.connect(lambda checked=False, value=name: self.select("Главная" if value == "Магазин" else "Все приложения"))
+            top.addWidget(tab)
+            self.tabs[name] = tab
+        top.addStretch()
         self.search = QLineEdit()
-        self.search.setPlaceholderText("⌕  Поиск приложений...")
-        self.search.setFixedWidth(310)
+        self.search.setPlaceholderText("Поиск в AppHub")
+        self.search.setFixedWidth(300)
         self.search.textChanged.connect(self.search_changed)
-        header.addWidget(self.search)
-        main.addLayout(header)
+        top.addWidget(self.search)
+        main.addLayout(top)
 
-        banner = QFrame()
-        banner.setStyleSheet("QFrame { background: #142b50; border: 1px solid #244a7e; border-radius: 14px; }")
-        banner_layout = QVBoxLayout(banner)
-        banner_layout.setContentsMargins(20, 15, 20, 15)
-        banner_title = QLabel("Всё нужное — в одном месте")
-        banner_title.setStyleSheet("font-size: 15pt; font-weight: 700;")
-        banner_text = QLabel("Выбирай приложение и переходи на официальный сайт разработчика.")
-        banner_text.setObjectName("Muted")
-        banner_layout.addWidget(banner_title)
-        banner_layout.addWidget(banner_text)
-        main.addWidget(banner)
+        self.page_title = QLabel("Добро пожаловать в AppHub")
+        self.page_title.setObjectName("PageTitle")
+        main.addWidget(self.page_title)
+        self.subtitle = QLabel("Открывай для себя приложения, игры и инструменты.")
+        self.subtitle.setObjectName("Muted")
+        main.addWidget(self.subtitle)
 
-        self.count = QLabel()
-        self.count.setObjectName("Muted")
-        main.addWidget(self.count)
+        self.hero = QFrame()
+        self.hero.setObjectName("Hero")
+        hero_layout = QHBoxLayout(self.hero)
+        hero_layout.setContentsMargins(24, 22, 24, 22)
+        hero_text = QVBoxLayout()
+        eyebrow = QLabel("РЕКОМЕНДУЕМ")
+        eyebrow.setStyleSheet("color: #8bcfff; font-weight: 700;")
+        hero_text.addWidget(eyebrow)
+        hero_title = QLabel("Твой следующий\nлюбимый инструмент")
+        hero_title.setStyleSheet("font-size: 23pt; font-weight: 800; color: white;")
+        hero_text.addWidget(hero_title)
+        hero_desc = QLabel("Собрали популярные программы для игр, творчества и работы.")
+        hero_desc.setObjectName("Muted")
+        hero_desc.setWordWrap(True)
+        hero_text.addWidget(hero_desc)
+        hero_text.addSpacing(8)
+        browse = QPushButton("Смотреть каталог")
+        browse.setObjectName("Blue")
+        browse.clicked.connect(lambda: self.select("Все приложения"))
+        browse.setMaximumWidth(180)
+        hero_text.addWidget(browse)
+        hero_layout.addLayout(hero_text, 3)
+        art = QLabel("🎮  💻  🎨")
+        art.setAlignment(Qt.AlignCenter)
+        art.setStyleSheet("font-size: 35pt; background: #29445d; border-radius: 8px; padding: 20px;")
+        hero_layout.addWidget(art, 2)
+        main.addWidget(self.hero)
+
+        section = QHBoxLayout()
+        self.section_title = QLabel("Популярное")
+        self.section_title.setStyleSheet("font-size: 16pt; font-weight: 700; color: white;")
+        section.addWidget(self.section_title)
+        section.addStretch()
+        self.result_count = QLabel()
+        self.result_count.setObjectName("Muted")
+        section.addWidget(self.result_count)
+        main.addLayout(section)
+
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         self.grid_host = QWidget()
         self.grid = QGridLayout(self.grid_host)
         self.grid.setContentsMargins(2, 2, 2, 2)
-        self.grid.setHorizontalSpacing(15)
-        self.grid.setVerticalSpacing(15)
+        self.grid.setHorizontalSpacing(14)
+        self.grid.setVerticalSpacing(14)
         scroll.setWidget(self.grid_host)
         main.addWidget(scroll, 1)
         shell.addWidget(content, 1)
         self.refresh_cards()
 
-    def select_category(self, category):
-        self.active_category = category
-        self.title.setText(category)
-        for name, button in self.nav_buttons.items():
-            button.setChecked(name == category)
+    def select(self, name):
+        self.current = name
+        for key, button in self.nav.items():
+            button.setChecked(key == name)
+        self.tabs["Магазин"].setChecked(name == "Главная")
+        self.tabs["Библиотека"].setChecked(name == "Все приложения")
+        self.page_title.setText("Добро пожаловать в AppHub" if name == "Главная" else name)
+        self.subtitle.setText("Открывай для себя приложения, игры и инструменты." if name == "Главная" else "Каталог приложений AppHub")
         self.refresh_cards()
 
     def search_changed(self, value):
         self.query = value.casefold().strip()
         self.refresh_cards()
-
-    def show_details(self, app_data):
-        AppDetails(app_data, self).exec()
 
     def refresh_cards(self):
         while self.grid.count():
@@ -294,30 +317,46 @@ class AppHub(QMainWindow):
             widget = item.widget()
             if widget:
                 widget.deleteLater()
-        favorites = self.database.favorites()
-        filtered = []
-        for item in APPS:
-            if self.active_category == "Избранное" and item["id"] not in favorites:
+
+        favorites = self.db.favorites()
+        if self.current == "Главная":
+            candidates = [a for a in APPS if a["id"] in {"steam", "epic", "obs", "blender", "chrome", "telegram"}]
+            self.section_title.setText("Популярное")
+            self.hero.show()
+        else:
+            candidates = APPS
+            self.section_title.setText("Приложения")
+            self.hero.hide()
+
+        shown = []
+        for app in candidates:
+            if self.current in ("Главная", "Все приложения"):
+                pass
+            elif self.current == "Избранное":
+                if app["id"] not in favorites:
+                    continue
+            elif app["category"] != self.current:
                 continue
-            if self.active_category not in ("Все приложения", "Избранное") and item["category"] != self.active_category:
-                continue
-            searchable = " ".join((item["name"], item["category"], item["description"], item["tags"])).casefold()
+            searchable = " ".join((app["name"], app["category"], app["description"], app["tags"])).casefold()
             if self.query and self.query not in searchable:
                 continue
-            filtered.append(item)
-        self.count.setText(f"Найдено приложений: {len(filtered)}")
-        for index, item in enumerate(filtered):
-            card = AppCard(item, self.database, self.refresh_cards, self.show_details)
+            shown.append(app)
+
+        self.result_count.setText(f"{len(shown)} приложений")
+        for index, app in enumerate(shown):
+            card = AppCard(app, self.db, self.refresh_cards, self.show_details)
             self.grid.addWidget(card, index // 3, index % 3)
-        if not filtered:
-            empty = QLabel("Здесь пока пусто. Измени запрос или выбери другую категорию.")
+        if not shown:
+            empty = QLabel("Ничего не найдено. Попробуй изменить запрос или категорию.")
             empty.setObjectName("Muted")
             self.grid.addWidget(empty, 0, 0)
 
-    def closeEvent(self, event):
-        self.database.connection.close()
-        event.accept()
+    def show_details(self, app):
+        DetailsDialog(app, self).exec()
 
+    def closeEvent(self, event):
+        self.db.db.close()
+        event.accept()
 
 def main():
     app = QApplication(sys.argv)
@@ -326,7 +365,6 @@ def main():
     window = AppHub()
     window.show()
     sys.exit(app.exec())
-
 
 if __name__ == "__main__":
     main()
