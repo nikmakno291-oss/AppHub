@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QUrl
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineWidgets import QWebEngineView
+from PySide6.QtWebEngineCore import QWebEngineSettings
 from apphub_backend import AppHubBackend, APP_VERSION
 
 def main():
@@ -12,8 +13,12 @@ def main():
     app.setApplicationVersion(APP_VERSION)
     window = QWebEngineView()
     window.setWindowTitle(f"AppHub {APP_VERSION}")
-    window.resize(1440, 920)
-    window.setMinimumSize(1050, 680)
+    window.resize(1180, 760)
+    window.setMinimumSize(900, 600)
+    settings = window.settings()
+    settings.setAttribute(QWebEngineSettings.WebAttribute.WebGLEnabled, False)
+    settings.setAttribute(QWebEngineSettings.WebAttribute.Accelerated2dCanvasEnabled, False)
+    settings.setAttribute(QWebEngineSettings.WebAttribute.PluginsEnabled, False)
     backend = AppHubBackend()
     channel = QWebChannel(window.page())
     channel.registerObject("backend", backend)
