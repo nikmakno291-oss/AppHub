@@ -2,7 +2,24 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from main import APPS, APP_BY_ID, Database, valid_download_url
+from main import (APPS, APP_BY_ID, Database, valid_download_url, version_tuple, is_version_newer, APP_VERSION)
+
+
+class VersionTests(unittest.TestCase):
+    def test_release_version_is_1_0_0(self):
+        self.assertEqual(APP_VERSION, "1.0.0")
+
+    def test_version_comparison(self):
+        self.assertTrue(is_version_newer("1.1.0", "1.0.0"))
+        self.assertTrue(is_version_newer("2.0.0", "1.9.9"))
+        self.assertFalse(is_version_newer("1.0.0", "1.0.0"))
+        self.assertFalse(is_version_newer("0.9.9", "1.0.0"))
+        self.assertFalse(is_version_newer("latest", "1.0.0"))
+
+    def test_version_parser(self):
+        self.assertEqual(version_tuple("v1.2.3"), (1, 2, 3))
+        self.assertIsNone(version_tuple("1.2"))
+        self.assertIsNone(version_tuple("one.two.three"))
 
 
 class CatalogTests(unittest.TestCase):
@@ -28,6 +45,9 @@ class CatalogTests(unittest.TestCase):
             self.assertIn("steam", database.favorites())
             self.assertFalse(database.toggle_favorite("steam"))
             self.assertNotIn("steam", database.favorites())
+
+            database.set_meta("last_seen_version", "1.0.0")
+            self.assertEqual(database.get_meta("last_seen_version"), "1.0.0")
 
             database.add_history("steam")
             database.add_history("obs")
