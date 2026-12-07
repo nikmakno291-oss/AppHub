@@ -1,0 +1,42 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Check Python syntax
+        run: python -m compileall -q main.py
+
+      - name: Build AppHub
+        run: python -m PyInstaller --noconfirm --clean --windowed --name AppHub main.py
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v6
+        with:
+          name: AppHub-Windows
+          path: dist/AppHub/
+          if-no-files-found: error
+          retention-days: 14
