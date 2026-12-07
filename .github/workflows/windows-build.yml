@@ -38,6 +38,12 @@ jobs:
         run: python -m PyInstaller --noconfirm --clean --windowed --name AppHub --add-data "web;web" --collect-all PySide6.QtWebEngineCore --collect-all PySide6.QtWebEngineWidgets --collect-all PySide6.QtWebChannel main.py
 
 
+      - name: Add updater files
+        shell: pwsh
+        run: |
+          Copy-Item version.txt dist/AppHub/version.txt
+          Copy-Item update.bat dist/AppHub/update.bat
+
       - name: Package Windows release
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
