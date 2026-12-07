@@ -6,7 +6,7 @@
 
 **Extreme Lite:** консервативный режим Qt WebEngine для старых и проблемных видеодрайверов, облегчённая отрисовка карточек и адаптивная компоновка. На некоторых ПК программная отрисовка может увеличить нагрузку на процессор.
 
-### Расширения VS Code (1.7.0)\n\n- Каталог расширений для Python, JavaScript/TypeScript, C/C++, Java, C#, Go, Rust, PHP, PowerShell, SQL, HTML/CSS, Git и Docker.\n- Установка расширений выполняется через CLI установленного Visual Studio Code.\n- Ссылки на страницы расширений в Visual Studio Marketplace.\n- AppHub не устанавливает расширения в другие IDE; поддержка JetBrains и других редакторов не заявляется.\n\n### Технологии и языки
+### Расширения VS Code (1.6.0)\n\n- Каталог расширений для Python, JavaScript/TypeScript, C/C++, Java, C#, Go, Rust, PHP, PowerShell, SQL, HTML/CSS, Git и Docker.\n- Установка расширений выполняется через CLI установленного Visual Studio Code.\n- Ссылки на страницы расширений в Visual Studio Marketplace.\n- AppHub не устанавливает расширения в другие IDE; поддержка JetBrains и других редакторов не заявляется.\n\n### Технологии и языки
 
 GitHub Languages должен определять языки по настоящим исходным файлам проекта:
 
