@@ -157,6 +157,7 @@ ApplicationWindow {
                             required property string publisher
                             required property bool installed
                             required property bool downloadable
+                            required property bool downloaded
                             required property string status
                             width: grid.cellWidth - 12
                             height: grid.cellHeight - 12
@@ -166,7 +167,7 @@ ApplicationWindow {
                             visible: {
                                 let searchOk = !searchText || (name + " " + category + " " + description).toLowerCase().includes(searchText)
                                 let pageOk = currentPage === "Главная" || currentPage === "Каталог" || currentPage === "Установлено" || currentPage === "Удалить" || currentPage === "Обновить" || (currentPage === "Игры" ? category === "Игры" : currentPage === "Программы" ? category !== "Игры" : true)
-                                return searchOk && pageOk && (currentPage !== "Удалить" || true)
+                                return searchOk && pageOk && (currentPage !== "Обновить" || installed)
                             }
                             ColumnLayout {
                                 anchors.fill: parent
@@ -198,15 +199,15 @@ ApplicationWindow {
                                         onClicked: backend.openInstalled(appId)
                                     }
                                     Button {
-                                        visible: currentPage === "Обновить"
+                                        visible: currentPage === "Обновить" && installed
                                         text: "Обновить"
                                         onClicked: backend.updateApp(appId)
                                     }
                                     Button {
                                         visible: currentPage !== "Установлено" && currentPage !== "Удалить" && currentPage !== "Обновить" && !installed
-                                        text: "Скачать"
+                                        text: downloaded ? "Установить" : "Скачать"
                                         highlighted: true
-                                        onClicked: backend.downloadApp(appId)
+                                        onClicked: downloaded ? backend.openDownloaded(appId) : backend.downloadApp(appId)
                                     }
                                     Button {
                                         visible: currentPage !== "Установлено" && currentPage !== "Удалить" && currentPage !== "Обновить" && installed
