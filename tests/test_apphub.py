@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CatalogTests(unittest.TestCase):
     def test_version_is_current_minor_release(self):
-        self.assertEqual(APP_VERSION, "1.6.0")
+        self.assertEqual(APP_VERSION, "1.7.0")
 
     def test_legacy_hardware_profile_is_enabled(self):
         main_source = (ROOT / "main.py").read_text(encoding="utf-8")
