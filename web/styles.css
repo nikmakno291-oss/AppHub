@@ -146,3 +146,21 @@ body{font-family:"Segoe UI",Arial,sans-serif}
 .app-preview img,.game-cover{transform:none!important;filter:none!important}
 .toast{backdrop-filter:none!important;box-shadow:0 8px 22px #0005}
 .confirm-dialog::backdrop,.game-dialog::backdrop{backdrop-filter:none!important}
+
+
+/* AppHub 1.5.0 — Extreme Lite rendering profile */
+.performance-mode body{background:#0b1020}
+.performance-mode .app-shell{background:#0b1020}
+.performance-mode .hero{background:#172846;border-color:#263b5c;box-shadow:none}
+.performance-mode .hero-art{opacity:.78}
+.performance-mode .orb{filter:none}
+.performance-mode .glass-card{box-shadow:none;background:#263650}
+.performance-mode .stat-card,.performance-mode .app-card{box-shadow:none!important}
+.performance-mode .app-card{contain:layout paint;content-visibility:auto;contain-intrinsic-size:280px 230px}
+.performance-mode .app-preview{background:#172943}
+.performance-mode .app-preview img,.performance-mode .game-cover{transition:none!important}
+.performance-mode .toast{box-shadow:none}
+.performance-mode *, .performance-mode *::before, .performance-mode *::after{animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;will-change:auto!important}
+.performance-mode .app-card:hover,.performance-mode .nav-item:hover,.performance-mode .primary-button:hover{transform:none!important}
+@media(max-width:900px){.sidebar{width:205px;padding-left:12px;padding-right:12px}.content{padding:20px}.topbar{padding:0 20px}}
+@media(max-width:700px){.hero-art{display:none}.sidebar{width:178px}.topbar{height:76px}.search-box{width:42vw}.content{padding:14px}}
