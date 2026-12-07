@@ -87,28 +87,46 @@ class DownloadWorker(QThread):
     done = Signal(str, str)
     failed = Signal(str, str)
 
-    def __init__(self, app_id, url, destination):
+    def __init__(self, app_id, url, package, destination):
         super().__init__()
-        self.app_id, self.url, self.destination = app_id, url, destination
+        self.app_id, self.url, self.package, self.destination = app_id, url, package, destination
 
     def run(self):
         try:
-            request = urllib.request.Request(self.url, headers={"User-Agent":"AppHub/1.1"})
-            with urllib.request.urlopen(request, timeout=30) as response:
-                total = int(response.headers.get("Content-Length") or 0)
-                downloaded = 0
-                with open(self.destination, "wb") as output:
-                    while True:
-                        chunk = response.read(256 * 1024)
-                        if not chunk:
-                            break
-                        output.write(chunk)
-                        downloaded += len(chunk)
-                        percent = int(downloaded * 100 / total) if total else 0
-                        self.progress.emit(self.app_id, percent)
-            if Path(self.destination).stat().st_size < 1024:
+            if self.url:
+                request = urllib.request.Request(self.url, headers={"User-Agent": "AppHub/1.1"})
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    total = int(response.headers.get("Content-Length") or 0)
+                    downloaded = 0
+                    with open(self.destination, "wb") as output:
+                        while True:
+                            chunk = response.read(256 * 1024)
+                            if not chunk:
+                                break
+                            output.write(chunk)
+                            downloaded += len(chunk)
+                            self.progress.emit(self.app_id, int(downloaded * 100 / total) if total else 0)
+                selected = Path(self.destination)
+            else:
+                folder = Path(self.destination).parent / self.app_id
+                folder.mkdir(parents=True, exist_ok=True)
+                result = subprocess.run(
+                    ["winget", "download", "--id", self.package, "--exact",
+                     "--download-directory", str(folder), "--accept-source-agreements",
+                     "--accept-package-agreements"],
+                    capture_output=True, text=True, timeout=600,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                )
+                if result.returncode:
+                    raise RuntimeError((result.stderr or result.stdout or "WinGet не смог скачать пакет.").strip()[-1200:])
+                candidates = [p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in
+                              (".exe", ".msi", ".msix", ".msixbundle", ".appx")]
+                if not candidates:
+                    raise RuntimeError("Установочный файл не найден после загрузки через WinGet.")
+                selected = max(candidates, key=lambda p: p.stat().st_mtime)
+            if selected.stat().st_size < 1024:
                 raise ValueError("Загруженный файл слишком маленький.")
-            self.done.emit(self.app_id, self.destination)
+            self.done.emit(self.app_id, str(selected))
         except Exception as exc:
             try:
                 Path(self.destination).unlink(missing_ok=True)
@@ -128,6 +146,7 @@ class AppHubBackend(QObject):
         self.catalog = CATALOG
         self.installed = []
         self.downloads = {}
+        self.downloaded_paths = {}
         self.workers = []
         self.appsModel = ListModel()
         self.installedModel = ListModel()
@@ -188,6 +207,7 @@ class AppHubBackend(QObject):
             matches = [x for x in installed if any(token in x["name"].casefold() for token in names.get(app["id"], []))]
             result.append({**app, "installed":bool(matches), "version":matches[0]["version"] if matches else "",
                            "publisher":matches[0]["publisher"] if matches else "",
+                           "downloadable":True, "downloaded":app["id"] in self.downloaded_paths,
                            "status":"Установлено" if matches else "Не установлено"})
         return result
 
@@ -212,24 +232,29 @@ class AppHubBackend(QObject):
         if not app:
             self.message.emit("Приложение не найдено.")
             return
-        if not app.get("download"):
-            self.message.emit("Для этой программы пока не настроен проверенный прямой установщик. Ссылка на сайт вместо скачивания не откроется.")
+        if not app.get("download") and not app.get("package"):
+            self.message.emit("Для приложения не настроен источник загрузки.")
+            return
+        if not app.get("download") and sys.platform != "win32":
+            self.message.emit("Для загрузки этого пакета требуется Windows и winget.")
             return
         if app_id in self.downloads and self.downloads[app_id].isRunning():
             self.message.emit("Загрузка уже выполняется.")
             return
-        suffix = ".msi" if ".msi" in app["download"].lower() else ".exe"
+        suffix = ".msi" if ".msi" in (app.get("download") or "").lower() else ".exe"
         destination = DOWNLOADS / f"{app_id}-installer{suffix}"
-        worker = DownloadWorker(app_id, app["download"], str(destination))
+        worker = DownloadWorker(app_id, app.get("download"), app.get("package"), str(destination))
         worker.progress.connect(self.downloadProgress)
         worker.done.connect(self._download_done)
         worker.failed.connect(self._download_failed)
         self.downloads[app_id] = worker
         self.workers.append(worker)
         worker.start()
-        self.message.emit("Началась загрузка: " + app["name"])
+        self.message.emit("Загрузка началась: " + app["name"])
 
     def _download_done(self, app_id, path):
+        self.downloaded_paths[app_id] = path
+        self.appsModel.replace(self._match_catalog(self.installed))
         self.downloadFinished.emit(app_id, path)
         self.message.emit("Загрузка завершена. Установщик сохранён: " + path)
 
@@ -239,12 +264,8 @@ class AppHubBackend(QObject):
 
     @Slot(str)
     def openDownloaded(self, app_id):
-        app = next((x for x in self.catalog if x["id"] == app_id), None)
-        if not app:
-            return
-        suffix = ".msi" if ".msi" in (app.get("download") or "").lower() else ".exe"
-        path = DOWNLOADS / f"{app_id}-installer{suffix}"
-        if not path.exists():
+        path = Path(self.downloaded_paths.get(app_id, ""))
+        if not path.is_file():
             self.message.emit("Сначала скачай установщик.")
             return
         try:
@@ -315,7 +336,9 @@ class AppHubBackend(QObject):
             if sys.platform == "win32":
                 shell32 = ctypes.windll.shell32
                 argc = ctypes.c_int()
-                argv = shell32.CommandLineToArgvW(ctypes.c_wchar_p(command), ctypes.byref(argc))
+                shell32.CommandLineToArgvW.argtypes = [ctypes.c_wchar_p, ctypes.POINTER(ctypes.c_int)]
+                shell32.CommandLineToArgvW.restype = ctypes.POINTER(ctypes.c_wchar_p)
+                argv = shell32.CommandLineToArgvW(command, ctypes.byref(argc))
                 if not argv:
                     raise OSError("Не удалось разобрать команду деинсталляции.")
                 try:
