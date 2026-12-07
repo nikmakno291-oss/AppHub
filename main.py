@@ -1,18 +1,23 @@
 import os
 import sys
 import sqlite3
+import json
+import urllib.request
+import urllib.error
 from pathlib import Path
 from urllib.parse import urlparse
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QUrl, QThread, Signal, QTimer
 from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QFrame, QScrollArea, QGridLayout,
-    QDialog, QSizePolicy, QMessageBox
+    QDialog, QSizePolicy, QMessageBox, QTextBrowser
 )
 
-APP_VERSION = "0.5.0"
+APP_VERSION = "1.0.0"
+GITHUB_RELEASE_API = "https://api.github.com/repos/nikmakno291-oss/AppHub/releases/latest"
+RELEASE_PAGE = "https://github.com/nikmakno291-oss/AppHub/releases"
 LOCAL_ROOT = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
 APP_DIR = LOCAL_ROOT / "AppHub"
 APP_DIR.mkdir(parents=True, exist_ok=True)
@@ -73,6 +78,7 @@ class Database:
         self.connection = sqlite3.connect(str(path))
         self.connection.execute("PRAGMA foreign_keys=ON")
         self.connection.execute("CREATE TABLE IF NOT EXISTS favorites (app_id TEXT PRIMARY KEY)")
+        self.connection.execute("CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         self.connection.execute("""CREATE TABLE IF NOT EXISTS history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             app_id TEXT NOT NULL,
@@ -106,6 +112,14 @@ class Database:
         self.connection.execute("DELETE FROM history")
         self.connection.commit()
 
+    def get_meta(self, key, default=None):
+        row = self.connection.execute("SELECT value FROM app_meta WHERE key=?", (key,)).fetchone()
+        return row[0] if row else default
+
+    def set_meta(self, key, value):
+        self.connection.execute("INSERT INTO app_meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, str(value)))
+        self.connection.commit()
+
     def close(self):
         self.connection.close()
 
@@ -113,6 +127,159 @@ class Database:
 def valid_download_url(url):
     parsed = urlparse(url)
     return parsed.scheme == "https" and bool(parsed.netloc)
+
+
+
+CHANGELOG_100 = """AppHub 1.0.0 — первый юбилейный выпуск!
+
+• Обновлён статус проекта: AppHub переходит от Preview 0.5.0 к версии 1.0.0.
+• Добавлен раздел настроек и центр проверки обновлений.
+• Добавлена проверка последнего опубликованного релиза AppHub на GitHub.
+• Добавлен просмотр истории изменений и экран «Что нового?».
+• Добавлена система хранения версии последнего запуска, чтобы не показывать объявление повторно.
+• Сохранены каталог, поиск, избранное и история из предыдущей версии.
+
+Важно: установка обновлений пока выполняется через страницу релиза GitHub вручную. Полностью автоматическая замена файлов будет добавлена отдельно.
+"""
+
+def version_tuple(value):
+    try:
+        parts = str(value).strip().lstrip("vV").split(".")
+        if len(parts) != 3 or any(not part.isdigit() for part in parts):
+            return None
+        return tuple(int(part) for part in parts)
+    except (TypeError, ValueError):
+        return None
+
+
+def is_version_newer(candidate, current):
+    new = version_tuple(candidate)
+    old = version_tuple(current)
+    return bool(new and old and new > old)
+
+
+class UpdateChecker(QThread):
+    finished_check = Signal(dict)
+    failed = Signal(str)
+
+    def run(self):
+        request = urllib.request.Request(
+            GITHUB_RELEASE_API,
+            headers={"User-Agent": "AppHub-Updater", "Accept": "application/vnd.github+json"}
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=12) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            tag = str(data.get("tag_name", "")).strip()
+            version = tag.lstrip("vV")
+            if not version_tuple(version):
+                raise ValueError("GitHub вернул некорректный номер версии.")
+            self.finished_check.emit({
+                "version": version,
+                "body": data.get("body") or "Для этого релиза описание изменений не опубликовано.",
+                "url": data.get("html_url") or RELEASE_PAGE,
+                "published_at": data.get("published_at") or ""
+            })
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                self.failed.emit("Пока нет опубликованных релизов AppHub. Проверка станет доступна после публикации первого релиза.")
+            else:
+                self.failed.emit(f"GitHub вернул ошибку HTTP {error.code}.")
+        except (urllib.error.URLError, TimeoutError):
+            self.failed.emit("Не удалось подключиться к GitHub. Проверь интернет-соединение и повтори попытку.")
+        except (ValueError, json.JSONDecodeError) as error:
+            self.failed.emit(f"Не удалось прочитать информацию о релизе: {error}")
+
+
+class WhatsNewDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Что нового в AppHub 1.0.0")
+        self.setMinimumSize(560, 430)
+        layout = QVBoxLayout(self)
+        title = QLabel("🎉 AppHub 1.0.0")
+        title.setStyleSheet("font-size:24pt; font-weight:800; color:#8bcfff;")
+        title.setAlignment(Qt.AlignCenter)
+        layout.addWidget(title)
+        subtitle = QLabel("Первый юбилейный выпуск")
+        subtitle.setObjectName("Muted")
+        subtitle.setAlignment(Qt.AlignCenter)
+        layout.addWidget(subtitle)
+        details = QTextBrowser()
+        details.setPlainText(CHANGELOG_100)
+        details.setOpenExternalLinks(False)
+        layout.addWidget(details, 1)
+        close = QPushButton("Продолжить")
+        close.setObjectName("Blue")
+        close.clicked.connect(self.accept)
+        layout.addWidget(close)
+
+
+class SettingsDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Настройки AppHub")
+        self.setMinimumSize(600, 500)
+        self.checker = None
+        self.latest_release = None
+        layout = QVBoxLayout(self)
+        title = QLabel("Настройки")
+        title.setObjectName("PageTitle")
+        layout.addWidget(title)
+        version = QLabel(f"Установленная версия: {APP_VERSION}")
+        version.setObjectName("Muted")
+        layout.addWidget(version)
+        section = QLabel("Обновления")
+        section.setStyleSheet("font-size:16pt; font-weight:700;")
+        layout.addWidget(section)
+        self.status = QLabel("Нажми «Проверить обновления», чтобы узнать о новых версиях.")
+        self.status.setWordWrap(True)
+        self.status.setObjectName("Muted")
+        layout.addWidget(self.status)
+        self.changes = QTextBrowser()
+        self.changes.setPlainText("ИСТОРИЯ ИЗМЕНЕНИЙ — APPHUB 1.0.0\n\n" + CHANGELOG_100)
+        layout.addWidget(self.changes, 1)
+        actions = QHBoxLayout()
+        self.check_button = QPushButton("Проверить обновления")
+        self.check_button.setObjectName("Blue")
+        self.check_button.clicked.connect(self.check_updates)
+        actions.addWidget(self.check_button)
+        self.release_button = QPushButton("Открыть релизы GitHub ↗")
+        self.release_button.setObjectName("Soft")
+        self.release_button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(RELEASE_PAGE)))
+        actions.addWidget(self.release_button)
+        layout.addLayout(actions)
+        close = QPushButton("Закрыть")
+        close.clicked.connect(self.accept)
+        layout.addWidget(close)
+
+    def check_updates(self):
+        if self.checker and self.checker.isRunning():
+            return
+        self.check_button.setEnabled(False)
+        self.status.setText("Проверяем наличие новой версии…")
+        self.checker = UpdateChecker(self)
+        self.checker.finished_check.connect(self.on_update_result)
+        self.checker.failed.connect(self.on_update_error)
+        self.checker.finished.connect(lambda: self.check_button.setEnabled(True))
+        self.checker.start()
+
+    def on_update_result(self, release):
+        self.latest_release = release
+        self.changes.setPlainText(
+            f"Последний релиз: {release['version']}\nОпубликован: {release['published_at'] or 'дата не указана'}\n\n"
+            + release["body"]
+        )
+        if is_version_newer(release["version"], APP_VERSION):
+            self.status.setText(f"Доступно обновление {release['version']}! Открой страницу релиза, чтобы скачать его.")
+            self.release_button.setText("Скачать обновление ↗")
+            self.release_button.clicked.disconnect()
+            self.release_button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(release["url"])))
+        else:
+            self.status.setText(f"Установлена актуальная версия AppHub {APP_VERSION}. Последний релиз: {release['version']}.")
+
+    def on_update_error(self, message):
+        self.status.setText(message)
 
 
 class DetailsDialog(QDialog):
@@ -255,6 +422,10 @@ class AppHub(QMainWindow):
             side.addWidget(button)
             self.nav[name] = button
         side.addStretch()
+        settings_button = QPushButton("⚙  Настройки")
+        settings_button.setObjectName("Nav")
+        settings_button.clicked.connect(self.open_settings)
+        side.addWidget(settings_button)
         footer = QLabel(f"APPHUB  •  {APP_VERSION}")
         footer.setObjectName("Muted")
         side.addWidget(footer)
@@ -342,6 +513,13 @@ class AppHub(QMainWindow):
         QShortcut(QKeySequence("Ctrl+F"), self, activated=self.search.setFocus)
         QShortcut(QKeySequence("Escape"), self, activated=self.clear_search)
         self.refresh_cards()
+        previous_version = self.database.get_meta("last_seen_version")
+        self.database.set_meta("last_seen_version", APP_VERSION)
+        if previous_version and previous_version != APP_VERSION:
+            QTimer.singleShot(500, lambda: WhatsNewDialog(self).exec())
+
+    def open_settings(self):
+        SettingsDialog(self).exec()
 
     def select(self, name):
         self.current = name
