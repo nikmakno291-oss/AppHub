@@ -164,3 +164,11 @@ body{font-family:"Segoe UI",Arial,sans-serif}
 .performance-mode .app-card:hover,.performance-mode .nav-item:hover,.performance-mode .primary-button:hover{transform:none!important}
 @media(max-width:900px){.sidebar{width:205px;padding-left:12px;padding-right:12px}.content{padding:20px}.topbar{padding:0 20px}}
 @media(max-width:700px){.hero-art{display:none}.sidebar{width:178px}.topbar{height:76px}.search-box{width:42vw}.content{padding:14px}}
+
+
+/* AppHub 1.6.0 — VS Code extension catalog */
+.extension-card{min-height:220px}
+.extension-icon{background:linear-gradient(145deg,#244d80,#293d68);color:#dceaff;font-size:13px;font-weight:800;letter-spacing:.4px}
+.extension-link{display:inline-block;margin-top:12px;color:#91baff;font-size:11px;text-decoration:none}
+.extension-link:hover{text-decoration:underline}
+.performance-mode .extension-link{transition:none}
