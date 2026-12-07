@@ -77,6 +77,8 @@ class Database:
     def __init__(self, path=DB_PATH):
         self.connection = sqlite3.connect(str(path))
         self.connection.execute("PRAGMA foreign_keys=ON")
+        tables = {row[0] for row in self.connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        self.legacy_install = "favorites" in tables and "app_meta" not in tables
         self.connection.execute("CREATE TABLE IF NOT EXISTS favorites (app_id TEXT PRIMARY KEY)")
         self.connection.execute("CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         self.connection.execute("""CREATE TABLE IF NOT EXISTS history (
@@ -520,7 +522,7 @@ class AppHub(QMainWindow):
         self.refresh_cards()
         previous_version = self.database.get_meta("last_seen_version")
         self.database.set_meta("last_seen_version", APP_VERSION)
-        if previous_version and previous_version != APP_VERSION:
+        if (previous_version and previous_version != APP_VERSION) or self.database.legacy_install:
             QTimer.singleShot(500, lambda: WhatsNewDialog(self).exec())
 
     def open_settings(self):
