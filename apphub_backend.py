@@ -347,6 +347,14 @@ class AppHubBackend(QObject):
             self.message.emit("Не найден winget. Установи App Installer из Microsoft Store или обнови Windows Package Manager.")
 
     @Slot(str)
+    def uninstallCatalogApp(self, app_id):
+        matches = self._matching_installed(app_id)
+        if not matches:
+            self.message.emit("Не удалось сопоставить программу с записью удаления Windows.")
+            return
+        self.uninstallApp(matches[0]["registryKey"])
+
+    @Slot(str)
     def uninstallApp(self, registry_key):
         item = next((x for x in self.installed if x["registryKey"] == registry_key), None)
         if not item:
