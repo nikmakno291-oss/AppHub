@@ -2,7 +2,7 @@
 
 **AppHub** — каталог программ для Windows 10/11 в едином тёмном интерфейсе.
 
-## Preview 0.3.0
+## Preview 0.4.0
 
 - GitHub Actions автоматически проверяет Python-код и собирает Windows-версию AppHub в формате `.exe`.
 
