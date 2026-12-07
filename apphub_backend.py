@@ -9,7 +9,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QAbstractListModel, QModelIndex, Qt, Signal, Slot, QThread
 from PySide6.QtWidgets import QMessageBox
 
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.4.0"
 ROOT = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local"))) / "AppHub"
 DOWNLOADS = ROOT / "Downloads"
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,27 @@ CATALOG = [
  {"id":"sharex","name":"ShareX","category":"Утилиты","description":"Скриншоты и запись экрана.","icon":"https://cdn.simpleicons.org/sharex/FFFFFF","download":None,"package":"ShareX.ShareX"},
  {"id":"telegram","name":"Telegram Desktop","category":"Общение","description":"Приложение Telegram для Windows.","icon":"https://cdn.simpleicons.org/telegram/FFFFFF","download":"https://telegram.org/dl/desktop/win64","package":"Telegram.TelegramDesktop"},
  {"id":"libreoffice","name":"LibreOffice","category":"Офис","description":"Офисный пакет для документов и таблиц.","icon":"https://cdn.simpleicons.org/libreoffice/FFFFFF","download":None,"package":"TheDocumentFoundation.LibreOffice"},
- {"id":"malwarebytes","name":"Malwarebytes","category":"Безопасность","description":"Инструмент проверки системы.","icon":"https://cdn.simpleicons.org/malwarebytes/FFFFFF","download":None,"package":"Malwarebytes.Malwarebytes"}
+ {"id":"malwarebytes","name":"Malwarebytes","category":"Безопасность","description":"Инструмент проверки системы.","icon":"https://cdn.simpleicons.org/malwarebytes/FFFFFF","download":None,"package":"Malwarebytes.Malwarebytes"},
+ {"id":"visualstudio","name":"Visual Studio Community","category":"Программирование","description":"Полноценная IDE для .NET и C++.","icon":"https://cdn.simpleicons.org/visualstudio/FFFFFF","download":None,"package":"Microsoft.VisualStudio.2022.Community"}
+ {"id":"docker","name":"Docker Desktop","category":"Программирование","description":"Контейнеры и локальная среда разработки.","icon":"https://cdn.simpleicons.org/docker/FFFFFF","download":None,"package":"Docker.DockerDesktop"}
+ {"id":"nodejs","name":"Node.js LTS","category":"Программирование","description":"Среда JavaScript и npm.","icon":"https://cdn.simpleicons.org/nodedotjs/FFFFFF","download":None,"package":"OpenJS.NodeJS.LTS"}
+ {"id":"openjdk","name":"Eclipse Temurin JDK","category":"Программирование","description":"Комплект разработки Java.","icon":"https://cdn.simpleicons.org/eclipseide/FFFFFF","download":None,"package":"EclipseAdoptium.Temurin.21.JDK"}
+ {"id":"intellij","name":"IntelliJ IDEA Community","category":"Программирование","description":"IDE для Java и JVM.","icon":"https://cdn.simpleicons.org/intellijidea/FFFFFF","download":None,"package":"JetBrains.IntelliJIDEA.Community"}
+ {"id":"pycharm","name":"PyCharm Community","category":"Программирование","description":"Среда разработки Python.","icon":"https://cdn.simpleicons.org/pycharm/FFFFFF","download":None,"package":"JetBrains.PyCharm.Community"}
+ {"id":"androidstudio","name":"Android Studio","category":"Программирование","description":"IDE для Android.","icon":"https://cdn.simpleicons.org/androidstudio/FFFFFF","download":None,"package":"Google.AndroidStudio"}
+ {"id":"postgresql","name":"PostgreSQL","category":"Программирование","description":"Реляционная система баз данных.","icon":"https://cdn.simpleicons.org/postgresql/FFFFFF","download":None,"package":"PostgreSQL.PostgreSQL"}
+ {"id":"dbeaver","name":"DBeaver Community","category":"Программирование","description":"Клиент для баз данных.","icon":"https://cdn.simpleicons.org/dbeaver/FFFFFF","download":None,"package":"dbeaver.dbeaver"}
+ {"id":"postman","name":"Postman","category":"Программирование","description":"Работа с API и HTTP-запросами.","icon":"https://cdn.simpleicons.org/postman/FFFFFF","download":None,"package":"Postman.Postman"}
+ {"id":"githubdesktop","name":"GitHub Desktop","category":"Программирование","description":"Графический клиент GitHub.","icon":"https://cdn.simpleicons.org/github/FFFFFF","download":None,"package":"GitHub.GitHubDesktop"}
+ {"id":"terminal","name":"Windows Terminal","category":"Программирование","description":"Современный терминал Windows.","icon":"https://cdn.simpleicons.org/windowsterminal/FFFFFF","download":None,"package":"Microsoft.WindowsTerminal"}
+ {"id":"powershell","name":"PowerShell 7","category":"Программирование","description":"Командная оболочка PowerShell.","icon":"https://cdn.simpleicons.org/powershell/FFFFFF","download":None,"package":"Microsoft.PowerShell"}
+ {"id":"cmake","name":"CMake","category":"Программирование","description":"Конфигурация и сборка проектов.","icon":"https://cdn.simpleicons.org/cmake/FFFFFF","download":None,"package":"Kitware.CMake"}
+ {"id":"golang","name":"Go","category":"Программирование","description":"Компилятор и инструменты Go.","icon":"https://cdn.simpleicons.org/go/FFFFFF","download":None,"package":"GoLang.Go"}
+ {"id":"rust","name":"Rustup","category":"Программирование","description":"Установка Rust и Cargo.","icon":"https://cdn.simpleicons.org/rust/FFFFFF","download":None,"package":"Rustlang.Rustup"}
+ {"id":"dotnet","name":".NET SDK","category":"Программирование","description":"SDK для приложений .NET.","icon":"https://cdn.simpleicons.org/dotnet/FFFFFF","download":None,"package":"Microsoft.DotNet.SDK.8"}
+ {"id":"sqlitebrowser","name":"DB Browser for SQLite","category":"Программирование","description":"Визуальная работа с SQLite.","icon":"https://cdn.simpleicons.org/sqlite/FFFFFF","download":None,"package":"DBBrowserForSQLite.DBBrowserForSQLite"}
+ {"id":"php","name":"PHP","category":"Программирование","description":"Язык веб-разработки PHP.","icon":"https://cdn.simpleicons.org/php/FFFFFF","download":None,"package":"PHP.PHP"}
+ {"id":"ruby","name":"Ruby","category":"Программирование","description":"Язык программирования Ruby.","icon":"https://cdn.simpleicons.org/ruby/FFFFFF","download":None,"package":"RubyInstallerTeam.RubyWithDevkit.3.3"}
 ]
 
 class ListModel(QAbstractListModel):
@@ -201,7 +221,7 @@ class AppHubBackend(QObject):
                  "brave":["brave"],"obs":["obs studio"],"vlc":["vlc media"],"audacity":["audacity"],"blender":["blender"],
                  "gimp":["gimp"],"krita":["krita"],"vscode":["visual studio code"],"python":["python "],
                  "git":["git"],"7zip":["7-zip","7zip"],"sharex":["sharex"],"telegram":["telegram desktop"],
-                 "libreoffice":["libreoffice"],"malwarebytes":["malwarebytes"]}
+                 "libreoffice":["libreoffice"],"malwarebytes":["malwarebytes"],"visualstudio":["visual studio"],"docker":["docker desktop"],"nodejs":["node.js"],"openjdk":["eclipse temurin","jdk"],"intellij":["intellij idea"],"pycharm":["pycharm"],"androidstudio":["android studio"],"postgresql":["postgresql"],"dbeaver":["dbeaver"],"postman":["postman"],"githubdesktop":["github desktop"],"terminal":["windows terminal"],"powershell":["powershell 7"],"cmake":["cmake"],"golang":["go programming language"],"rust":["rustup"],"dotnet":[".net sdk","microsoft .net"],"sqlitebrowser":["db browser for sqlite","sqlitebrowser"],"php":["php"],"ruby":["ruby"]}
         result = []
         for app in self.catalog:
             matches = [x for x in installed if any(token in x["name"].casefold() for token in names.get(app["id"], []))]
@@ -346,7 +366,7 @@ class AppHubBackend(QObject):
                   "brave":["brave"],"obs":["obs studio"],"vlc":["vlc media"],"audacity":["audacity"],"blender":["blender"],
                   "gimp":["gimp"],"krita":["krita"],"vscode":["visual studio code"],"python":["python "],
                   "git":["git"],"7zip":["7-zip","7zip"],"sharex":["sharex"],"telegram":["telegram desktop"],
-                  "libreoffice":["libreoffice"],"malwarebytes":["malwarebytes"]}
+                  "libreoffice":["libreoffice"],"malwarebytes":["malwarebytes"],"visualstudio":["visual studio"],"docker":["docker desktop"],"nodejs":["node.js"],"openjdk":["eclipse temurin","jdk"],"intellij":["intellij idea"],"pycharm":["pycharm"],"androidstudio":["android studio"],"postgresql":["postgresql"],"dbeaver":["dbeaver"],"postman":["postman"],"githubdesktop":["github desktop"],"terminal":["windows terminal"],"powershell":["powershell 7"],"cmake":["cmake"],"golang":["go programming language"],"rust":["rustup"],"dotnet":[".net sdk","microsoft .net"],"sqlitebrowser":["db browser for sqlite","sqlitebrowser"],"php":["php"],"ruby":["ruby"]}
         return [x for x in self.installed if any(t in x["name"].casefold() for t in tokens.get(app_id, []))]
 
     @Slot(str)
