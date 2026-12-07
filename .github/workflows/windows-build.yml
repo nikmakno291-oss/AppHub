@@ -35,7 +35,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Build AppHub
-        run: python -m PyInstaller --noconfirm --clean --windowed --name AppHub --add-data "web;web" main.py
+        run: python -m PyInstaller --noconfirm --clean --windowed --name AppHub --add-data "web;web" --collect-all PySide6.QtWebEngineCore --collect-all PySide6.QtWebEngineWidgets --collect-all PySide6.QtWebChannel main.py
 
 
       - name: Package Windows release
