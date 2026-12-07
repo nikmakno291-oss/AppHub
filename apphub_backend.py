@@ -298,6 +298,26 @@ class AppHubBackend(QObject):
             self.message.emit("Не удалось открыть установщик: " + str(exc))
 
     @Slot(str)
+    def openRegistryApp(self, registry_key):
+        item = next((x for x in self.installed if x["registryKey"] == registry_key), None)
+        if not item:
+            self.message.emit("Программа не найдена в текущем списке.")
+            return
+        icon = item.get("iconPath", "").split(",")[0].strip().strip('"')
+        candidates = [Path(icon)] if icon else []
+        folder = Path(item.get("location") or "")
+        if folder.is_dir():
+            candidates.extend(folder.glob("*.exe"))
+        for candidate in candidates:
+            if candidate.is_file():
+                try:
+                    os.startfile(str(candidate))
+                    return
+                except OSError:
+                    continue
+        self.message.emit("Путь запуска не найден. Попробуй открыть программу через меню Пуск.")
+
+    @Slot(str)
     def openInstalled(self, app_id):
         app = next((x for x in self.catalog if x["id"] == app_id), None)
         if not app:
