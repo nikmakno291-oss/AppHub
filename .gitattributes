@@ -1,5 +1,5 @@
-# Tell GitHub Linguist to classify the frontend files explicitly.
-web/*.html linguist-language=HTML
-web/*.css linguist-language=CSS
-web/*.js linguist-language=JavaScript
-qml/*.qml linguist-language=QML
+# Explicitly include all first-party frontend source files in GitHub language statistics.
+web/*.html linguist-language=HTML linguist-detectable=true linguist-vendored=false linguist-generated=false
+web/*.css linguist-language=CSS linguist-detectable=true linguist-vendored=false linguist-generated=false
+web/*.js linguist-language=JavaScript linguist-detectable=true linguist-vendored=false linguist-generated=false
+qml/*.qml linguist-language=QML linguist-detectable=true linguist-vendored=false linguist-generated=false
