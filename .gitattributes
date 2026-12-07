@@ -1,0 +1,5 @@
+# Tell GitHub Linguist to classify the frontend files explicitly.
+web/*.html linguist-language=HTML
+web/*.css linguist-language=CSS
+web/*.js linguist-language=JavaScript
+qml/*.qml linguist-language=QML
